@@ -8,3 +8,7 @@
   ansible.builtin.import_playbook: playbooks/user_auth.yml
 - name: setup samba server
   ansible.builtin.import_playbook: playbooks/samba.yml
+- name: Install and configure NFS server
+  ansible.builtin.import_playbook: playbooks/nfs-server.yml
+- name: Mount NFS share from colleague's server
+  ansible.builtin.import_playbook: playbooks/nfs-client.yml

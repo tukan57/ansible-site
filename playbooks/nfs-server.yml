@@ -1,0 +1,46 @@
+- name: Install and configure NFS server
+  hosts: nori.nti.tul.cz
+  become: true
+  tasks:
+    - name: Install NFS server packages
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Create export directory
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "1777"
+
+    - name: Configure export
+      ansible.builtin.copy:
+        dest: /etc/exports.d/ansible.exports
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          {{ nfs_export_path }} {% for net in nfs_allowed_networks %}{{ net }}({{ nfs_export_options }}) {% endfor %}
+
+      notify: Reload exports
+
+    - name: Enable and start NFS server
+      ansible.builtin.systemd_service:
+        name: nfs-server
+        enabled: true
+        state: started
+
+    - name: Allow NFS in the zone of TUL networks
+      ansible.posix.firewalld:
+        zone: "{{ nfs_firewall_zone }}"
+        service: nfs
+        permanent: true
+        immediate: true
+        state: enabled
+
+  handlers:
+    - name: Reload exports
+      ansible.builtin.command: exportfs -ra
+      changed_when: true

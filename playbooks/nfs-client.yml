@@ -1,0 +1,16 @@
+- name: Mount NFS share from colleague's server
+  hosts: nori.nti.tul.cz
+  become: true
+  tasks:
+    - name: Install NFS client packages
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Mount remote directory
+      ansible.posix.mount:
+        src: "{{ nfs_remote_server }}:{{ nfs_remote_path }}"
+        path: "{{ nfs_mount_point }}"
+        fstype: nfs
+        opts: defaults,_netdev
+        state: mounted

@@ -1,0 +1,10 @@
+nfs_export_path: /srv/nfs/sdilene
+nfs_export_options: rw,sync,no_subtree_check
+nfs_allowed_networks:
+  - 147.230.0.0/16
+  - 2001:718:1c01::/48
+
+nfs_remote_server: bombur.nti.tul.cz
+nfs_remote_path: /srv/nfs/sdilene
+nfs_mount_point: /mnt/nfs-kolega
+nfs_firewall_zone: home
