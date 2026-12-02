@@ -1,0 +1,37 @@
+- name: add docker dnf repository (w/ key)
+  ansible.builtin.yum_repository:
+    name: docker-ce-stable
+    description: Docker CE Stable
+    baseurl: "{{ docker_repo_baseurl }}"
+    gpgcheck: true
+    gpgkey: "{{ docker_repo_key_url }}"
+    enabled: true
+
+- name: install docker engine
+  ansible.builtin.dnf:
+    name: "{{ docker_packages }}"
+    state: present
+  notify: Restart Docker
+
+- name: prep daemon.json
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  when: docker_daemon_options | length > 0
+  notify: Restart Docker
+
+- name: add authoriyed users (if any)
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ docker_users }}"
+
+- name: check docker service
+  ansible.builtin.service:
+    name: docker
+    state: "{{ docker_service_state }}"
+    enabled: "{{ docker_service_enabled }}"

@@ -12,3 +12,5 @@
   ansible.builtin.import_playbook: playbooks/nfs-server.yml
 - name: Mount NFS share from colleague's server
   ansible.builtin.import_playbook: playbooks/nfs-client.yml
+- name: Install and configure Docker Engine
+  ansible.builtin.import_playbook: playbooks/docker.yml

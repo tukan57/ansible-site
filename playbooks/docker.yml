@@ -1,0 +1,25 @@
+- name: Docker Engine + testovací container
+  hosts: nori.nti.tul.cz
+  become: true
+
+  roles:
+    - role: docker
+
+  tasks:
+    - name: kontejner nginxdemos/hello
+      community.docker.docker_container:
+        name: hello
+        image: "{{ hello_image }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "0.0.0.0:{{ hello_port }}:80"
+          - "[::]:{{ hello_port }}:80"
+
+    - name: Allow port in the firewall zone
+      ansible.posix.firewalld:
+        zone: "{{ hello_firewall_zone }}"
+        port: "{{ hello_port }}/tcp"
+        permanent: true
+        immediate: true
+        state: enabled

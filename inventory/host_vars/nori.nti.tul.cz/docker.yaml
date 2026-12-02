@@ -1,0 +1,6 @@
+hello_image: nginxdemos/hello
+hello_port: 8080
+hello_firewall_zone: home
+hello_tul_network: "147.230.0.0/16"
+docker_users:
+  - tukan57
